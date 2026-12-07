@@ -67,6 +67,8 @@ import { BenefitsTab } from './tabs/BenefitsTab';
 import { CheckInTab } from './tabs/CheckInTab';
 import { ResourcesTab } from './tabs/ResourcesTab';
 import { CareerTab } from './tabs/CareerTab';
+import { SettingsTab } from './tabs/SettingsTab';
+import { DashboardTab } from './tabs/DashboardTab';
 import { UserProfile, ChecklistItem, Appointment, JobLead, CheckIn, Benefit } from './types';
 import { GoogleGenAI } from "@google/genai";
 import ReactMarkdown from 'react-markdown';
@@ -536,6 +538,16 @@ export default function App() {
             <CheckInTab checkins={checkins} userId={user.uid} profile={profile} />
           )}
 
+          {activeTab === 'dashboard' && (
+            <DashboardTab
+              profile={profile}
+              appointments={appointments}
+              jobLeads={jobLeads}
+              checkins={checkins}
+              curfewStatus={curfewStatus}
+              setActiveTab={setActiveTab}
+  />
+)}
           {activeTab === 'settings' && (
             <SettingsTab profile={profile} userId={user.uid} />
           )}
@@ -545,115 +557,7 @@ export default function App() {
   );
 }
 
-// --- Sub-Tabs ---
 
-
-
-function SettingsTab({ profile, userId }: { profile: UserProfile | null, userId: string }) {
-  const [curfew, setCurfew] = useState(profile?.curfewTime || '');
-  const [sponsor, setSponsor] = useState(profile?.sponsorEmail || '');
-  const [caseworker, setCaseworker] = useState(profile?.caseworkerEmail || '');
-  const [saving, setSaving] = useState(false);
-
-  const saveSettings = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    await updateDoc(doc(db, 'users', userId), {
-      curfewTime: curfew,
-      sponsorEmail: sponsor,
-      caseworkerEmail: caseworker
-    });
-    setSaving(false);
-  };
-
-  return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-      <Card className="p-6">
-        <h3 className="text-xl font-bold text-gray-900 mb-6">Account Settings</h3>
-        <form onSubmit={saveSettings} className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Curfew Time</label>
-              <div className="relative">
-                <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input 
-                  type="time" 
-                  value={curfew} 
-                  onChange={e => setCurfew(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200"
-                />
-              </div>
-              <p className="mt-1 text-xs text-gray-500">We'll alert you 60 minutes before this time.</p>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Display Name</label>
-              <input 
-                disabled
-                type="text" 
-                value={profile?.displayName || ''} 
-                className="w-full px-4 py-2 rounded-lg border border-gray-200 bg-gray-50 text-gray-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Sponsor Email</label>
-              <input 
-                type="email" 
-                value={sponsor} 
-                onChange={e => setSponsor(e.target.value)}
-                className="w-full px-4 py-2 rounded-lg border border-gray-200"
-                placeholder="sponsor@example.com"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Caseworker Email</label>
-              <input 
-                type="email" 
-                value={caseworker} 
-                onChange={e => setCaseworker(e.target.value)}
-                className="w-full px-4 py-2 rounded-lg border border-gray-200"
-                placeholder="caseworker@example.com"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Home Location</label>
-              <div className="flex items-center gap-3">
-                <div className="flex-1 p-3 bg-gray-50 rounded-lg border border-gray-200 text-sm text-gray-600">
-                  {profile?.homeLocation ? `Saved: ${profile.homeLocation.lat.toFixed(4)}, ${profile.homeLocation.lng.toFixed(4)}` : 'No home location set'}
-                </div>
-                <Button 
-                  type="button" 
-                  variant="secondary"
-                  onClick={() => {
-                    navigator.geolocation.getCurrentPosition((pos) => {
-                      updateDoc(doc(db, 'users', userId), {
-                        homeLocation: { lat: pos.coords.latitude, lng: pos.coords.longitude }
-                      });
-                    });
-                  }}
-                >
-                  <MapPin className="w-4 h-4 mr-2" />
-                  Set Current as Home
-                </Button>
-              </div>
-              <p className="mt-1 text-xs text-gray-500">Used for curfew-safe routing directions.</p>
-            </div>
-          </div>
-          <div className="flex justify-end">
-            <Button type="submit" disabled={saving}>
-              {saving ? 'Saving...' : 'Save Changes'}
-            </Button>
-          </div>
-        </form>
-      </Card>
-
-      <Card className="p-6 border-red-100 bg-red-50">
-        <h4 className="text-red-900 font-bold mb-2">Danger Zone</h4>
-        <p className="text-red-700 text-sm mb-4">Once you sign out, you'll need to log back in to access your data.</p>
-        <Button variant="danger" onClick={() => signOut(auth)}>Sign Out of Second Start</Button>
-      </Card>
-    </motion.div>
-  );
-}
 
 // --- Helper Components ---
 
