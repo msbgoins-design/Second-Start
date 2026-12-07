@@ -69,6 +69,7 @@ import { ResourcesTab } from './tabs/ResourcesTab';
 import { CareerTab } from './tabs/CareerTab';
 import { SettingsTab } from './tabs/SettingsTab';
 import { DashboardTab } from './tabs/DashboardTab';
+import { TransitTab } from './tabs/TransitTab';
 import { UserProfile, ChecklistItem, Appointment, JobLead, CheckIn, Benefit } from './types';
 import { GoogleGenAI } from "@google/genai";
 import ReactMarkdown from 'react-markdown';
@@ -546,8 +547,18 @@ export default function App() {
               checkins={checkins}
               curfewStatus={curfewStatus}
               setActiveTab={setActiveTab}
-  />
-)}
+            />  
+          )}
+
+          {activeTab === 'transit' && (
+            <TransitTab
+              profile={profile}
+              appointments={appointments}
+              curfewStatus={curfewStatus}
+              setActiveTab={setActiveTab}
+            />
+          )}
+
           {activeTab === 'settings' && (
             <SettingsTab profile={profile} userId={user.uid} />
           )}
