@@ -63,6 +63,8 @@ import { cn, Button, Card, Badge } from './components/ui';
 import { ChecklistTab } from './tabs/ChecklistTab';
 import { AppointmentsTab } from './tabs/AppointmentsTab';
 import { JobsTab } from './tabs/JobsTab';
+import { BenefitsTab } from './tabs/BenefitsTab';
+import { CheckInTab } from './tabs/CheckInTab';
 import { UserProfile, ChecklistItem, Appointment, JobLead, CheckIn, Benefit } from './types';
 import { GoogleGenAI } from "@google/genai";
 import ReactMarkdown from 'react-markdown';
@@ -529,7 +531,7 @@ export default function App() {
           )}
 
           {activeTab === 'checkin' && (
-            <CheckinTab checkins={checkins} userId={user.uid} profile={profile} />
+            <CheckInTab checkins={checkins} userId={user.uid} profile={profile} />
           )}
 
           {activeTab === 'settings' && (
@@ -544,108 +546,6 @@ export default function App() {
 // --- Sub-Tabs ---
 
 
-
-function BenefitsTab({ benefits, userId }: { benefits: Benefit[], userId: string }) {
-  const [showAdd, setShowAdd] = useState(false);
-  const [formData, setFormData] = useState({ name: '', status: 'eligible' as Benefit['status'], renewalDate: '', notes: '' });
-
-  const addBenefit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await addDoc(collection(db, 'users', userId, 'benefits'), { ...formData, userId });
-    setShowAdd(false);
-    setFormData({ name: '', status: 'eligible', renewalDate: '', notes: '' });
-  };
-
-  const updateStatus = async (id: string, status: Benefit['status']) => {
-    await updateDoc(doc(db, 'users', userId, 'benefits', id), { status });
-  };
-
-  return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h3 className="text-xl font-bold text-gray-900">Benefits Tracking</h3>
-        <Button onClick={() => setShowAdd(!showAdd)}><Plus className="w-5 h-5 mr-1" /> Add Benefit</Button>
-      </div>
-
-      {showAdd && (
-        <Card className="p-6">
-          <form onSubmit={addBenefit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Benefit Name</label>
-              <input required type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-4 py-2 rounded-lg border border-gray-200" placeholder="e.g. SNAP, Medicaid" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-              <select 
-                value={formData.status} 
-                onChange={e => setFormData({...formData, status: e.target.value as any})}
-                className="w-full px-4 py-2 rounded-lg border border-gray-200 bg-white"
-              >
-                <option value="eligible">Eligible</option>
-                <option value="applied">Applied</option>
-                <option value="active">Active</option>
-                <option value="denied">Denied</option>
-                <option value="expired">Expired</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Renewal Date</label>
-              <input type="date" value={formData.renewalDate} onChange={e => setFormData({...formData, renewalDate: e.target.value})} className="w-full px-4 py-2 rounded-lg border border-gray-200" />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
-              <textarea value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} className="w-full px-4 py-2 rounded-lg border border-gray-200" rows={2} />
-            </div>
-            <div className="sm:col-span-2 flex justify-end gap-3">
-              <Button variant="secondary" type="button" onClick={() => setShowAdd(false)}>Cancel</Button>
-              <Button type="submit">Save Benefit</Button>
-            </div>
-          </form>
-        </Card>
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {benefits.map(benefit => (
-          <Card key={benefit.id} className="p-5">
-            <div className="flex justify-between items-start mb-3">
-              <div>
-                <h4 className="font-bold text-gray-900 text-lg">{benefit.name}</h4>
-                {benefit.renewalDate && (
-                  <p className="text-sm text-gray-500 flex items-center gap-1">
-                    <Calendar className="w-4 h-4" /> Renewal: {format(parseISO(benefit.renewalDate), 'MMM d, yyyy')}
-                  </p>
-                )}
-              </div>
-              <Badge variant={benefit.status === 'active' ? 'success' : benefit.status === 'denied' ? 'warning' : 'info'}>
-                {benefit.status}
-              </Badge>
-            </div>
-            {benefit.notes && <p className="text-sm text-gray-500 mb-4 italic">"{benefit.notes}"</p>}
-            <div className="flex flex-wrap gap-2">
-              <select 
-                value={benefit.status} 
-                onChange={e => updateStatus(benefit.id, e.target.value as any)}
-                className="text-xs px-2 py-1 rounded border border-gray-200 bg-white"
-              >
-                <option value="eligible">Eligible</option>
-                <option value="applied">Applied</option>
-                <option value="active">Active</option>
-                <option value="denied">Denied</option>
-                <option value="expired">Expired</option>
-              </select>
-              <Button variant="ghost" size="sm" className="text-xs" onClick={() => deleteDoc(doc(db, 'users', userId, 'benefits', benefit.id))}>Delete</Button>
-            </div>
-          </Card>
-        ))}
-        {benefits.length === 0 && (
-          <div className="md:col-span-2 text-center py-12 bg-white rounded-xl border border-dashed border-gray-300">
-            <p className="text-gray-500">No benefits tracked yet.</p>
-          </div>
-        )}
-      </div>
-    </motion.div>
-  );
-}
 
 function ResourcesTab() {
   const [subTab, setSubTab] = useState<'finder' | 'chat' | 'guides'>('guides');
