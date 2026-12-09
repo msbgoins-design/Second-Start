@@ -55,7 +55,8 @@ import {
   Map as MapIcon,
   Heart,
   Scale,
-  DollarSign
+  DollarSign,
+  Bus
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { format, isAfter, parseISO, differenceInMinutes, addDays, startOfDay } from 'date-fns';
@@ -272,6 +273,7 @@ export default function App() {
           <NavButton active={activeTab === 'career-ai'} onClick={() => setActiveTab('career-ai')} icon={<Sparkles />} label="Career AI" />
           <NavButton active={activeTab === 'resources'} onClick={() => setActiveTab('resources')} icon={<BookOpen />} label="Resources" />
           <NavButton active={activeTab === 'checkin'} onClick={() => setActiveTab('checkin')} icon={<ClipboardCheck />} label="Check-In" />
+          <NavButton active={activeTab === 'transit'} onClick={() => setActiveTab('transit')} icon={<Bus />} label="Safe Transit" />
         </nav>
 
         <div className="p-4 border-t border-gray-100 space-y-1">
@@ -294,6 +296,7 @@ export default function App() {
         <MobileNavButton active={activeTab === 'benefits'} onClick={() => setActiveTab('benefits')} icon={<ClipboardCheck />} label="Benefits" />
         <MobileNavButton active={activeTab === 'resources'} onClick={() => setActiveTab('resources')} icon={<BookOpen />} label="Help" />
         <MobileNavButton active={activeTab === 'checkin'} onClick={() => setActiveTab('checkin')} icon={<ClipboardCheck />} label="Log" />
+        <MobileNavButton active={activeTab === 'transit'} onClick={() => setActiveTab('transit')} icon={<Bus />} label="Transit" />
       </nav>
 
       {/* Header */}
