@@ -10,7 +10,9 @@ const containerStyle = {
 export const SafePathMap: React.FC = () => {
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
-    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || ''
+    googleMapsApiKey:
+      (import.meta as ImportMeta & { env: Record<string, string | undefined> }).env
+        .VITE_GOOGLE_MAPS_API_KEY || ''
   });
 
   // Default to a central location until the browser loads the real one
