@@ -43,7 +43,7 @@ export const SafePathMap: React.FC = () => {
   if (!isLoaded) return <div className="h-[250px] animate-pulse bg-slate-200 dark:bg-slate-700 rounded-2xl"></div>;
 
   return (
-    <div className="bg-white dark:bg-brand-cardDark border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+   <div className="glass-card chasing-border rounded-2xl p-4 space-y-3 transition-all duration-300 hover:-translate-y-0.5">
       <div className="flex justify-between items-center">
         <h3 className="font-semibold text-slate-800 dark:text-slate-100">Safe Path & Transit</h3>
         {locationError && (

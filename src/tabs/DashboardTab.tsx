@@ -169,7 +169,7 @@ export function DashboardTab({
                 'relative overflow-hidden rounded-2xl p-6 border transition-all',
                 curfewStatus?.isUrgent
                   ? 'bg-red-600 border-red-500 text-white shadow-lg shadow-red-200 dark:shadow-red-950/50'
-                  : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
+                  : 'glass-card text-slate-900 dark:text-slate-100'
               )}
             >
               {curfewStatus?.isUrgent && (
