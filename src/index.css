@@ -22,7 +22,7 @@
 
 /* Deep Midnight Canvas (Dark) & Soft Mist Canvas (Light) */
 .app-canvas {
-  background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 50%, #fef3c7 100%);
+  background: linear-gradient(135deg, #cbd5e1 0%, #bae6fd 50%, #fde68a 100%);
   color: #0f172a;
   min-height: 100vh;
   transition: background 0.3s ease, color 0.3s ease;
