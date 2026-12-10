@@ -16,6 +16,7 @@ import quotes from '../data/quotes.json';
 export interface CurfewStatus {
   minutesLeft: number;
   isUrgent: boolean;
+  isOver?: boolean;
   time: string;
 }
 
@@ -102,17 +103,18 @@ export function DashboardTab({
       )}
 
       {/* Curfew Alert Banner (Mobile / Small screens) */}
-      {curfewStatus && curfewStatus.isUrgent && (
-        <div className="sm:hidden bg-red-600 text-white p-4 rounded-xl shadow-lg flex items-center gap-4">
-          <AlertCircle className="w-8 h-8 flex-shrink-0" />
-          <div>
-            <p className="font-bold">Curfew Approaching</p>
-            <p className="text-sm opacity-90">
-              You have {curfewStatus.minutesLeft} minutes to reach home by {curfewStatus.time}.
-            </p>
-          </div>
-        </div>
-      )}
+      <p className="text-3xl font-black mt-1">
+      {curfewStatus
+        ? curfewStatus.isOver
+          ? 'Past Curfew'
+        : `${curfewStatus.minutesLeft}m`
+      : '--'}
+</p>
+{curfewStatus?.isOver && (
+  <p className="text-sm font-medium mt-1 opacity-95">
+    You are past curfew (Curfew was {curfewStatus.time})
+  </p>
+)}
 
       {/* Top Grid: Next Appointment, Follow-ups, and Safe Path & Curfew */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

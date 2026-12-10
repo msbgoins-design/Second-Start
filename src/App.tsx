@@ -180,26 +180,42 @@ export default function App() {
 
   const handleLogout = () => signOut(auth);
 
-  // Curfew Logic
-  const curfewStatus = useMemo(() => {
-    if (!profile?.curfewTime) return null;
-    const now = new Date();
-    const [hours, minutes] = profile.curfewTime.split(':').map(Number);
-    let curfewDate = new Date();
-    curfewDate.setHours(hours, minutes, 0, 0);
-    
-    // If curfew has passed today, it's for tomorrow
-    if (isAfter(now, curfewDate)) {
-      curfewDate = addDays(curfewDate, 1);
+  // Live Curfew Logic (updates every 30 seconds)
+  const [curfewStatus, setCurfewStatus] = useState<{
+    time: string;
+    minutesLeft: number;
+    isUrgent: boolean;
+    isOver: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!profile?.curfewTime) {
+      setCurfewStatus(null);
+      return;
     }
-    
-    const diff = differenceInMinutes(curfewDate, now);
-    return {
-      time: profile.curfewTime,
-      minutesLeft: diff,
-      isUrgent: diff < 60 && diff > 0,
-      isOver: diff <= 0
+
+    const computeCurfew = () => {
+      const now = new Date();
+      const curfewTime = profile.curfewTime;
+      if (!curfewTime) return;
+      const [hours, minutes] = curfewTime.split(':').map(Number);
+      const curfewDate = new Date();
+      curfewDate.setHours(hours, minutes, 0, 0);
+
+      const diff = differenceInMinutes(curfewDate, now);
+      const isOver = isAfter(now, curfewDate) || diff <= 0;
+
+      setCurfewStatus({
+        time: format(curfewDate, 'h:mm a'),
+        minutesLeft: isOver ? 0 : diff,
+        isUrgent: !isOver && diff < 60,
+        isOver,
+      });
     };
+
+    computeCurfew();
+    const intervalId = setInterval(computeCurfew, 30000);
+    return () => clearInterval(intervalId);
   }, [profile?.curfewTime]);
 
   if (loading) {
@@ -321,12 +337,19 @@ export default function App() {
             {curfewStatus && (
               <div className={cn(
                 "hidden sm:flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium",
-                curfewStatus.isUrgent ? "bg-red-100 text-red-700 animate-pulse" : "bg-indigo-100 text-indigo-700"
+                curfewStatus.isOver || curfewStatus.isUrgent
+                  ? "bg-red-100 text-red-700 animate-pulse"
+                  : "bg-indigo-100 text-indigo-700"
               )}>
                 <Clock className="w-4 h-4" />
-                <span>Curfew: {curfewStatus.time} ({curfewStatus.minutesLeft}m)</span>
+                <span>
+                  {curfewStatus.isOver
+                    ? `Past curfew (was ${curfewStatus.time})`
+                    : `Curfew: ${curfewStatus.time} (${curfewStatus.minutesLeft}m)`}
+                </span>
               </div>
             )}
+
             <div className="w-8 h-8 rounded-full bg-indigo-100 border border-indigo-200 flex items-center justify-center overflow-hidden">
               {user.photoURL ? (
                 <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
