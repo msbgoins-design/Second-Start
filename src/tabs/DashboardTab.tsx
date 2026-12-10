@@ -8,9 +8,10 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { format, parseISO } from 'date-fns';
-import { AlertCircle, Briefcase, Calendar, ClipboardCheck, Clock, MapPin } from 'lucide-react';
+import { AlertCircle, Briefcase, Calendar, ClipboardCheck, Clock, MapPin, Quote } from 'lucide-react';
 import { Appointment, CheckIn, JobLead, UserProfile } from '../types';
 import { Badge, Button, Card, cn } from '../components/ui';
+import quotes from '../data/quotes.json';
 
 export interface CurfewStatus {
   minutesLeft: number;
@@ -42,6 +43,10 @@ export function DashboardTab({
   const unscheduledFollowUps = jobLeads.filter(
     (lead) => lead.status === 'applied' && !lead.followUpDate
   );
+  const now = new Date();
+  const startOfYear = new Date(now.getFullYear(), 0, 1);
+  const weekIndex = Math.floor((now.getTime() - startOfYear.getTime()) / (1000 * 60 * 60 * 24 * 7)) % quotes.length;
+  const weeklyQuote = quotes[weekIndex];
 
   return (
     <motion.div
@@ -51,15 +56,50 @@ export function DashboardTab({
       exit={{ opacity: 0, y: -10 }}
       className="space-y-6"
     >
-      {/* Personalized Greeting */}
-      <div className="px-1">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-          {firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
-        </h2>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-          Here is your plan and priorities for today.
-        </p>
+{/* Sunrise Pathway Welcome Hero */}
+      <div className="relative overflow-hidden rounded-2xl border border-white/20 dark:border-cyan-500/20 shadow-xl chasing-border min-h-[220px] sm:min-h-[260px] flex items-end">
+        <img
+          src="/assets/sunset-pathway.jpeg"
+          alt="Every sunrise is a second chance"
+          className="absolute inset-0 w-full h-full object-cover object-top"
+        />
+        {/* Soft bottom gradient so the Welcome text stays crisp without covering the quote */}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" />
+
+        <div className="relative z-10 p-6 w-full">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white drop-shadow-md">
+            {firstName ? `Welcome back, ${firstName}` : 'Welcome back'}
+          </h2>
+          <p className="text-sm text-slate-200 mt-1 drop-shadow">
+            Here is your plan and priorities for today.
+          </p>
+        </div>
       </div>
+
+      {/* Quote of the Week */}
+      {weeklyQuote && (
+        <Card className="p-5 flex items-start gap-4">
+          <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-500 dark:text-amber-300 shrink-0">
+            <Quote className="w-5 h-5" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+                Quote of the Week • Week {weeklyQuote.week}
+              </span>
+              <span className="text-[11px] font-medium capitalize px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/20">
+                {weeklyQuote.theme}
+              </span>
+            </div>
+            <p className="text-sm sm:text-base font-medium italic text-slate-800 dark:text-slate-100 leading-relaxed">
+              “{weeklyQuote.quote}”
+            </p>
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1.5">
+              — {weeklyQuote.author}
+            </p>
+          </div>
+        </Card>
+      )}
 
       {/* Curfew Alert Banner (Mobile / Small screens) */}
       {curfewStatus && curfewStatus.isUrgent && (
