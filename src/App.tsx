@@ -290,14 +290,24 @@ export default function App() {
 
       
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/85 dark:bg-slate-950/80 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/10 flex justify-around p-2 z-50">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/10 flex items-center gap-1 px-2 py-2 z-50 overflow-x-auto">
         <MobileNavButton active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} icon={<LayoutDashboard />} label="Home" />
         <MobileNavButton active={activeTab === 'checklist'} onClick={() => setActiveTab('checklist')} icon={<CheckSquare />} label="Tasks" />
         <MobileNavButton active={activeTab === 'calendar'} onClick={() => setActiveTab('calendar')} icon={<Calendar />} label="Events" />
         <MobileNavButton active={activeTab === 'benefits'} onClick={() => setActiveTab('benefits')} icon={<ClipboardCheck />} label="Benefits" />
+        <MobileNavButton active={activeTab === 'jobs'} onClick={() => setActiveTab('jobs')} icon={<Briefcase />} label="Jobs" />
+        <MobileNavButton active={activeTab === 'career-ai'} onClick={() => setActiveTab('career-ai')} icon={<Sparkles />} label="Career AI" />
         <MobileNavButton active={activeTab === 'resources'} onClick={() => setActiveTab('resources')} icon={<BookOpen />} label="Help" />
         <MobileNavButton active={activeTab === 'checkin'} onClick={() => setActiveTab('checkin')} icon={<ClipboardCheck />} label="Log" />
         <MobileNavButton active={activeTab === 'transit'} onClick={() => setActiveTab('transit')} icon={<Bus />} label="Transit" />
+        <MobileNavButton active={activeTab === 'settings'} onClick={() => setActiveTab('settings')} icon={<Settings />} label="Settings" />
+        <button
+          onClick={handleLogout}
+          className="flex flex-col items-center gap-1 p-2 shrink-0 min-w-[64px] text-red-500 hover:text-red-600 dark:text-red-400 transition-all cursor-pointer"
+        >
+          <span className="w-6 h-6"><LogOut /></span>
+          <span className="text-[10px] font-medium uppercase tracking-wider whitespace-nowrap">Sign Out</span>
+        </button>
       </nav>
 
       {/* Header */}
@@ -416,12 +426,12 @@ function MobileNavButton({ active, onClick, icon, label }: { active: boolean, on
     <button
       onClick={onClick}
       className={cn(
-        "flex flex-col items-center gap-1 p-2 flex-1 transition-all cursor-pointer",
+        "flex flex-col items-center gap-1 p-2 shrink-0 min-w-[64px] transition-all cursor-pointer",
         active ? "text-indigo-600 dark:text-cyan-400" : "text-slate-400 dark:text-slate-500"
       )}
     >
       <span className="w-6 h-6">{icon}</span>
-      <span className="text-[10px] font-medium uppercase tracking-wider">{label}</span>
+      <span className="text-[10px] font-medium uppercase tracking-wider whitespace-nowrap">{label}</span>
     </button>
   );
 }
