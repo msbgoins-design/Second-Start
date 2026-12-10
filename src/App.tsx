@@ -420,7 +420,6 @@ function NavButton({ active, onClick, icon, label }: { active: boolean, onClick:
     </button>
   );
 }
-
 function MobileNavButton({ active, onClick, icon, label }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string }) {
   return (
     <button
